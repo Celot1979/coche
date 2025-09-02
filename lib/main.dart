@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/services.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'firebase_options.dart';
@@ -9,6 +10,7 @@ void main() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+  _setupAndroidAutoChannel();
   runApp(const CocheApp());
 }
 
@@ -40,6 +42,36 @@ class CocheApp extends StatelessWidget {
       home: const MaintenanceScreen(),
     );
   }
+}
+
+void _setupAndroidAutoChannel() {
+  const channel = MethodChannel('com.example.coche/maintenance');
+
+  channel.setMethodCallHandler((call) async {
+    if (call.method == 'getMaintenanceHistory') {
+      try {
+        final user = FirebaseAuth.instance.currentUser;
+        if (user == null) {
+          // Es importante manejar el caso donde el usuario no está autenticado.
+          // Android Auto podría iniciarse antes que la UI de Flutter.
+          await FirebaseAuth.instance.signInAnonymously();
+        }
+
+        final snapshot = await FirebaseFirestore.instance
+            .collection('users')
+            .doc(FirebaseAuth.instance.currentUser!.uid)
+            .collection('car_maintenance')
+            .orderBy('createdAt', descending: true)
+            .get();
+
+        final records = snapshot.docs.map((doc) => doc.data()).toList();
+        return records; // Devuelve la lista de registros
+      } catch (e) {
+        // Devuelve un error que puede ser manejado en el lado nativo.
+        throw PlatformException(code: 'FIRESTORE_ERROR', message: e.toString());
+      }
+    }
+  });
 }
 
 class MaintenanceScreen extends StatefulWidget {
