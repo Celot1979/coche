@@ -43,4 +43,28 @@ class DefaultFirebaseOptions {
     projectId: 'coche-app-maintenance',
     storageBucket: 'coche-app-maintenance.appspot.com',
   );
-} 
+}
+
+<uses-permission android:name="android.permission.INTERNET"/>
+
+<application
+    android:name="io.flutter.app.FlutterApplication"
+    ...>
+    <!-- ...otros componentes... -->
+
+    <!-- Servicio para Android Auto -->
+    <service
+        android:name=".MyCarAppService"
+        android:exported="true"
+        android:permission="android.permission.BIND_CAR_APP">
+        <intent-filter>
+            <action android:name="androidx.car.app.CarAppService" />
+        </intent-filter>
+        <meta-data
+            android:name="androidx.car.app.minCarApiLevel"
+            android:value="1" />
+        <meta-data
+            android:name="androidx.car.app.host"
+            android:value="true" />
+    </service>
+</application>

@@ -1,6 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Permiso necesario para Android Auto -->
     <uses-permission android:name="androidx.car.app.MAP_TEMPLATES" />
+    <uses-permission android:name="android.permission.INTERNET"/>
 
     <application
         android:name=".MainApplication"
@@ -36,12 +37,18 @@
 
         <!-- Servicio para Android Auto -->
         <service
-            android:name=".CarMaintenanceService"
-            android:exported="true">
+            android:name=".MyCarAppService"
+            android:exported="true"
+            android:permission="android.permission.BIND_CAR_APP">
             <intent-filter>
                 <action android:name="androidx.car.app.CarAppService" />
-                <category android:name="androidx.car.app.category.PLACES" />
             </intent-filter>
+            <meta-data
+                android:name="androidx.car.app.minCarApiLevel"
+                android:value="1" />
+            <meta-data
+                android:name="androidx.car.app.host"
+                android:value="true" />
         </service>
 
         <!-- Don't delete the meta-data below.
